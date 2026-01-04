@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: sales_postgres
+    environment:
+      POSTGRES_DB: sales_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: kv2k04
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  flask_app:
+    build: .
+    container_name: sales_flask_app
+    environment:
+      DB_HOST: postgres
+      DB_NAME: sales_db
+      DB_USER: postgres
+      DB_PASSWORD: kv2k04
+      DB_PORT: 5432
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./Amazon Sale Report.csv:/app/data/Amazon Sale Report.csv:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
